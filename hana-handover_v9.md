@@ -114,8 +114,9 @@ STANDARD_PRODUCTS    = MASTER_PRODUCTS.filter(p => p.use_delivery && !p.season) 
 | shufu | 主婦の店 | shufu_oyama | 大山店 |
 | aoki | アオキ | aoki_mikawa | 三川店 |
 | aoki | アオキ | aoki_esumall | エスモール店 |
+| aoki | アオキ | aoki_kayahara | 茅原店（2026-11-12オープン・店舗コード1342） |
 
-※ アオキは数ヶ月後に茅原店が追加予定。
+※ アオキの店舗コード：三川店1227／エスモール店1229／茅原店1342。取込時の店舗判定は店舗コードで行う（Excelの店名は茅原店のみ「スーパーのアオキ」接頭辞なしの「茅原店」表記）。JANはアオキ全店共通。
 
 ---
 
@@ -459,7 +460,7 @@ const AOKI_JAN_MAP = {
   // カジュアル各価格帯（花300〜花900、生花350〜480）→ category:'casual'
   '4573149826061':'キープフラワー小袋', '4573149826078':'キープフラワー200ml',
 };
-const AOKI_STORE_MAP = {'1227':{id:'aoki_mikawa',name:'三川店'}, '1229':{id:'aoki_esumall',name:'エスモール店'}};
+const AOKI_STORE_MAP = {'1227':{id:'aoki_mikawa',name:'三川店'}, '1229':{id:'aoki_esumall',name:'エスモール店'}, '1342':{id:'aoki_kayahara',name:'茅原店'}};
 ```
 
 - ファイル名（`20260319.xlsx`）から日付を自動検出
@@ -641,7 +642,7 @@ const MONTOUR_SPOT_MAP={
 
 売上取込「アオキ」タブに「手動で実績を入力する」ボタンを追加。
 
-- `source_type:'aoki'`・`store_id:'aoki_mikawa'or'aoki_esumall'`で保存
+- `source_type:'aoki'`・`store_id:'aoki_mikawa'or'aoki_esumall'or'aoki_kayahara'`で保存
 - `raw_filename:'マルホン時代（手動入力）'`で識別可能
 - カレンダー方式（店頭販売・ファンシーと同じUX）
 

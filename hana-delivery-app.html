@@ -970,7 +970,7 @@ const COMPANIES=[
     {id:'shufu_voice',name:'ボイス店',closed:true}, // 閉鎖済み（過去データ用）
     {id:'shufu_izmo_gaiten',name:'IZMO店店頭'},{id:'shufu_mina_gaiten',name:'ミーナ店店頭'},{id:'shufu_oyama_gaiten',name:'大山店店頭'}
   ]},
-  {id:'aoki',name:'アオキ',stores:[{id:'aoki_mikawa',name:'三川店'},{id:'aoki_esumall',name:'エスモール店'}]},
+  {id:'aoki',name:'アオキ',stores:[{id:'aoki_mikawa',name:'三川店'},{id:'aoki_esumall',name:'エスモール店'},{id:'aoki_kayahara',name:'茅原店'}]}, // 茅原店は2026-11-12オープン
   {id:'fancy',name:'ファンシーフラワー',stores:[
     {id:'fancy_honten',name:'本店'},
     {id:'fancy_esumall',name:'エスモール店'},
@@ -1157,10 +1157,11 @@ function aokiLookupJan(jan){
   const key=String(jan).trim();
   return AOKI_JAN_MAP[key]||{product_name:`未登録JAN（${key}）`,category:'unknown'};
 }
-// アオキ 対象店舗コード（2026年6月時点）
+// アオキ 対象店舗コード（2026年11月時点）。店舗判定はExcel1列目の店舗コードで行う（店名は茅原店のみ「スーパーのアオキ」接頭辞なし等で揺れるため使わない）
 const AOKI_STORE_MAP={
   '1227':{id:'aoki_mikawa',name:'三川店'},
   '1229':{id:'aoki_esumall',name:'エスモール店'},
+  '1342':{id:'aoki_kayahara',name:'茅原店'}, // 2026-11-12オープン
 };
 
 
@@ -3840,7 +3841,7 @@ function renderSalesSourceContent(){
     <input type="file" id="sales-file-input" accept="${accept}" style="display:none;" onchange="onSalesFileSelected(this.files)"/>
     <div style="font-size:12px;color:var(--gray-400);margin-top:14px;line-height:1.7;">
       ${currentSalesSource==='aoki'
-        ?'💡 アオキから届く売上配信のExcelファイル（全国店舗データ）をそのままドラッグしてください。三川店・エスモール店のデータだけを自動で抽出します。'
+        ?'💡 アオキから届く売上配信のExcelファイル（全国店舗データ）をそのままドラッグしてください。三川店・エスモール店・茅原店のデータだけを自動で抽出します。'
         :'💡 Outlookで売上配信メールを開き、メール本体（.msgファイル）をデスクトップ等にドラッグしてから、ここにアップロードしてください。'}
     </div>
     ${currentSalesSource==='aoki'?`
@@ -3849,7 +3850,7 @@ function renderSalesSourceContent(){
       <button onclick="openAokiManualInput()" style="width:100%;padding:12px;background:var(--white);border:1.5px solid var(--gray-300);border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--gray-700);cursor:pointer;">
         手動で実績を入力する
       </button>
-      <div style="font-size:11px;color:var(--gray-400);margin-top:6px;">三川店・エスモール店の販売数を日付・品目ごとに手動で入力できます。マルホン時代のデータ入力に使用してください。</div>
+      <div style="font-size:11px;color:var(--gray-400);margin-top:6px;">三川店・エスモール店・茅原店の販売数を日付・品目ごとに手動で入力できます。マルホン時代のデータ入力に使用してください。</div>
     </div>`:''
     }
   `;
@@ -4065,7 +4066,7 @@ async function parseAokiExcel(file){
   const sheet=wb.Sheets[wb.SheetNames[0]];
   const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:null});
 
-  // 店舗コードごとに明細をグルーピング（対象2店舗のみ）
+  // 店舗コードごとに明細をグルーピング（AOKI_STORE_MAPの対象店舗のみ）
   const byStore={}; // store_code(string) -> items[]
   for(const row of rows){
     const storeCode=row[0]!=null?String(row[0]).trim():null;
