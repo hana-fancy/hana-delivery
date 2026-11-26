@@ -45,8 +45,8 @@
 - 加工・在庫アプリ：主要機能実装完了、テスト運用中。**まだGitHub Pagesに未アップロード**
 - 売上取込：もんとあーる・主婦の店・アオキの3社すべて実装完了・稼働中
 - 売上集計・店頭販売実数入力・ファンシー自社店舗・納品フロー刷新：すべて実装完了
-- ファンシーフラワー自社店舗（fancy_honten / fancy_esumall / fancy_pal）：アプリ内`COMPANIES`に追加済み。※2026-11-23確認：Supabaseの`companies`/`stores`テーブルには**未登録**（stores は卸3社の初期8店舗のみ、店頭`*_gaiten`も無し）。両テーブルはアプリから参照されておらず`sales_records`等へのFKも無いため動作には影響しない
-- **アオキ茅原店（`aoki_kayahara`、店舗コード1342、2026-11-12オープン）を追加**：`COMPANIES`のアオキと`AOKI_STORE_MAP`に登録。アオキExcel取込は店舗コードで判定（Excel上の店名は茅原店のみ「スーパーのアオキ」接頭辞なしの「茅原店」）。JANは全店共通で`AOKI_JAN_MAP`変更なし。フィルター・推定在庫・集計は`COMPANIES`から生成されるため自動で反映。dashboard.htmlは会社単位（`company_id='aoki'`）集計のため、今後のアオキ実績には茅原店分が加算される（昨年比較時は店舗増に注意）
+- ファンシーフラワー自社店舗（fancy_honten / fancy_esumall / fancy_pal）：アプリ内`COMPANIES`に追加済み。※2026-11-23確認：Supabaseの`companies`/`stores`テーブルには**未登録**（stores は卸3社の初期8店舗のみ、店頭`*_gaiten`も無し）。`sales_records`には`stores`への外部キーが無いため売上取込は動く。**ただし`delivery_records.store_id`は`stores`に登録された店舗しか保存できない**（2026-11-26、茅原店の納品が保存できなかった件で判明。`stores`に行を追加して解消）。**新店舗で納品を入れる場合は、事前に`stores`への行追加が必須**
+- **アオキ茅原店（`aoki_kayahara`、店舗コード1342、2026-11-12オープン）を追加**：`COMPANIES`のアオキと`AOKI_STORE_MAP`に登録。Supabaseの`stores`にも行を追加済み（2026-11-26、オーナー実行）。アオキExcel取込は店舗コードで判定（Excel上の店名は茅原店のみ「スーパーのアオキ」接頭辞なしの「茅原店」）。JANは全店共通で`AOKI_JAN_MAP`変更なし。フィルター・推定在庫・集計は`COMPANIES`から生成されるため自動で反映。dashboard.htmlは会社単位（`company_id='aoki'`）集計のため、今後のアオキ実績には茅原店分が加算される（昨年比較時は店舗増に注意）
 - **経営ダッシュボード dashboard.html：分析タブ・予定タブ（加工計画）ともに本番稼働中**（詳細は下記。2026-09-03セッションで大幅拡張、2026-09-04セッションでオーナーによるローカル検証完了・修正反映のうえpush済み）
 - **もんとあーる税抜対応を実装・本番反映済み**（commit 0447c5b・push済み）：`hana-delivery-app.html` の `parseMontourEmail` が、`MONTOUR_TAX_FIX_DATE='2026-09-01'` 以降の売上を `sales_items` へ **税抜（÷1.10・標準税率10%）で保存**。商品判別キー（`MONTOUR_PRICE_MAP`/`MONTOUR_SPOT_MAP`）と `raw_label` はメール表記（税込）のまま。既存データ（〜2026-08-31）は無変換で保持。`montourUnitPriceForDb()` で単価変換→`amount=単価×数量`。dashboard.html は同名定数で 8/31以前の montour を読取時に÷1.10補正（相補・二重補正なし）
 

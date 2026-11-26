@@ -117,6 +117,7 @@ STANDARD_PRODUCTS    = MASTER_PRODUCTS.filter(p => p.use_delivery && !p.season) 
 | aoki | アオキ | aoki_kayahara | 茅原店（2026-11-12オープン・店舗コード1342） |
 
 ※ アオキの店舗コード：三川店1227／エスモール店1229／茅原店1342。取込時の店舗判定は店舗コードで行う（Excelの店名は茅原店のみ「スーパーのアオキ」接頭辞なしの「茅原店」表記）。JANはアオキ全店共通。
+※ 店舗を追加するときは、アプリの`COMPANIES`に加えてSupabaseの`stores`テーブルにも行を追加すること。`delivery_records`は`stores`に無い店舗を保存できない（売上の`sales_records`は登録なしでも保存できる）。
 
 ---
 
