@@ -2903,6 +2903,8 @@ function renderSalesDailyTable(el){
   const productMap={}; // key: product_name, value: {name, price}
   recs.forEach(r=>(r.sales_items||[]).forEach(i=>{
     if(!productMap[i.product_name])productMap[i.product_name]={name:i.product_name,price:i.price,category:i.category};
+    // 同名でも取込経路でカテゴリが違う（例：南天＝もんとあーる/店頭はspot、主婦の店メールはcasual）。1件でもspotなら季節品として並べる
+    else if(i.category==='spot')productMap[i.product_name].category='spot';
   }));
   // 定番→季節→値下げ→カジュアル→その他の順でソート
   // ソート順：定番・値下げ品（価格昇順）→カジュアル（価格昇順）→キープフラワー→その他
@@ -3023,6 +3025,8 @@ function renderSalesTotalTable(el){
   const productMap={};
   recs.forEach(r=>(r.sales_items||[]).forEach(i=>{
     if(!productMap[i.product_name])productMap[i.product_name]={name:i.product_name,price:i.price,category:i.category};
+    // 同名でも取込経路でカテゴリが違う（例：南天＝もんとあーる/店頭はspot、主婦の店メールはcasual）。1件でもspotなら季節品として並べる
+    else if(i.category==='spot')productMap[i.product_name].category='spot';
   }));
   function getSalesProductOrder(p){
     const pname=p.name||p.product_name||'';
