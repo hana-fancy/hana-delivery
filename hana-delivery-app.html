@@ -3275,6 +3275,9 @@ async function openGaitenEdit(recordId,dateStr){
       const std=GAITEN_STANDARD.find(p=>p.name===item.product_name);
       if(std){
         gaitenQty['gaiten_'+std.id]=item.quantity;
+      } else if(item.product_name===GAITEN_ARRANGE.name){
+        // アレンジ汎用は category=casual だがカジュアル欄ではなく追加商品欄に戻す
+        gaitenSeasonItems.push({_uid:'gaitenseason_'+Date.now()+Math.random(),key:GAITEN_ARRANGE.key,name:item.product_name,cat:GAITEN_ARRANGE.cat,price:item.price,qty:item.quantity});
       } else if(item.category==='casual'){
         gaitenCasualList.push({
           price:item.price,
@@ -3313,7 +3316,10 @@ const GAITEN_STANDARD=[
 
 let gaitenQty={}; // {product_id: qty}
 let gaitenCasualList=[]; // [{price, memo, qty}]
-let gaitenSeasonItems=[]; // [{key, name, qty}]
+let gaitenSeasonItems=[]; // [{key, name, qty, price, cat?}]
+// 主婦の店店頭の追加商品プルダウン用「アレンジ汎用」。SHUFU_PRODUCT_TABLE（メール取込用）とは独立に持つ
+// category は casual（メール取込で「アレンジ」→アレンジ汎用 になるのと同じ扱い。季節品=spot にはしない）
+const GAITEN_ARRANGE={key:'__arrange_generic',name:'アレンジ汎用',cat:'casual'};
 
 
 function closeGaiten(){
@@ -3347,8 +3353,10 @@ function changeGaitenQty(id, delta){
 function renderGaitenSeason(){
   const dateStr=document.getElementById('gaiten-date').value||activeDate();
   const season=getShufuSeason(dateStr);
-  const seasonNames={mothers:'母の日',bon:'盆',higan:'彼岸',newyear:'正月',normal:null};
+  const seasonNames={mothers:'母の日',bon:'盆',higan:'彼岸',newyear:'正月',normal:'通常'};
   const seasonLabel=seasonNames[season];
+  // 主婦の店店頭（IZMO/ミーナ/大山）のみ「アレンジ汎用」を選べるようにする（ファンシー・アオキ手動入力は対象外）
+  const isShufuGaiten=currentSalesSource!=='fancy'&&currentSalesSource!=='aoki_manual';
 
   const label=document.getElementById('gaiten-season-label');
   const nameEl=document.getElementById('gaiten-season-name');
@@ -3369,8 +3377,12 @@ function renderGaitenSeason(){
       }
     });
   }
+  // アレンジ汎用：通常・母の日・彼岸・正月で選択可（盆はレシート「アレンジ」＝ハスセットなので出さない）
+  if(isShufuGaiten&&season!=='bon'&&!availableItems.find(i=>i.name===GAITEN_ARRANGE.name)){
+    availableItems.push({...GAITEN_ARRANGE});
+  }
 
-  if(availableItems.length===0){
+  if(availableItems.length===0&&gaitenSeasonItems.length===0){
     label.style.display='none';card.style.display='none';return;
   }
   label.style.display='flex';
@@ -3393,12 +3405,14 @@ function addGaitenSeason(){
   const key=sel.value;if(!key)return;
   const dateStr=document.getElementById('gaiten-date').value||activeDate();
   const season=getShufuSeason(dateStr);
-  const entry=SHUFU_PRODUCT_TABLE[key]?.[season];
+  const entry=key===GAITEN_ARRANGE.key?GAITEN_ARRANGE:SHUFU_PRODUCT_TABLE[key]?.[season];
   if(!entry)return;
-  // 同じ品目は追加しない
-  if(gaitenSeasonItems.find(i=>i.key===key))return;
+  // 同じ品目は追加しない（修正呼び出しで key が空の既存品も名前で判定）
+  if(gaitenSeasonItems.find(i=>i.key===key||i.name===entry.name))return;
   const uid='gaitenseason_'+Date.now();
-  gaitenSeasonItems.push({_uid:uid,key,name:entry.name,qty:0});
+  const item={_uid:uid,key,name:entry.name,qty:0};
+  if(key===GAITEN_ARRANGE.key)item.cat=GAITEN_ARRANGE.cat;
+  gaitenSeasonItems.push(item);
   sel.value='';
   renderGaitenSeasonList();
 }
@@ -3491,7 +3505,7 @@ async function submitGaitenSales(){
     const qty=item.qty||0;
     if(qty<=0)return;
     const amount=item.price?item.price*qty:0;
-    items.push({product_name:item.name,raw_label:item.name,price:item.price??null,quantity:qty,amount,category:'spot'});
+    items.push({product_name:item.name,raw_label:item.name,price:item.price??null,quantity:qty,amount,category:item.cat||'spot'});
   });
   // カジュアル
   gaitenCasualList.forEach(item=>{
